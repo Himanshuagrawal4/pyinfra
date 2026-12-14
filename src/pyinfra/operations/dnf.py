@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pyinfra import host, state
 from pyinfra.api import OperationValueError, QuoteString, StringCommand, operation
-from pyinfra.facts.dnf import DnfDisabledModules, DnfEnabledModules
+from pyinfra.facts.dnf import DnfDisabledModules, DnfEnabledModules, DnfVersion
 from pyinfra.facts.rpm import RpmPackageProvides, RpmPackages
 
 from .util.packaging import ensure_packages, ensure_rpm, ensure_yum_repo
@@ -200,6 +200,9 @@ def packages(
     if extra_uninstall_args:
         uninstall_command.append(extra_uninstall_args)
 
+    # DNF5 can install by capability, but remove only matches package names.
+    expand_providers = present or not (host.get_fact(DnfVersion) or "").startswith("5.")
+
     yield from ensure_packages(
         host,
         packages,
@@ -210,7 +213,11 @@ def packages(
         upgrade_command="dnf update -y",
         version_join="=",
         latest=latest,
-        expand_package_fact=lambda package: host.get_fact(RpmPackageProvides, package=package),
+        expand_package_fact=(
+            (lambda package: host.get_fact(RpmPackageProvides, package=package))
+            if expand_providers
+            else None
+        ),
         expand_match_any=True,
     )
 

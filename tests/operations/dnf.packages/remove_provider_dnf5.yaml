@@ -1,0 +1,11 @@
+args: [[vi]]
+kwargs:
+  present: false
+facts:
+  dnf.DnfVersion: "5.4.6.0"
+  rpm.RpmPackages:
+    vim-minimal: ["1.0"]
+  rpm.RpmPackageProvides:
+    package=vi: [[vim-minimal, "1.0"]]
+commands: []
+noop_description: package vi is not installed

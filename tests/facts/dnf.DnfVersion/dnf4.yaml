@@ -1,0 +1,6 @@
+command: dnf --version
+requires_command: dnf
+output: |
+  4.14.0
+  Installed: dnf-0:4.14.0-1.noarch
+fact: "4.14.0"

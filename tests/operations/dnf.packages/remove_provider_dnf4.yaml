@@ -1,0 +1,11 @@
+args: [[vi]]
+kwargs:
+  present: false
+facts:
+  dnf.DnfVersion: "4.14.0"
+  rpm.RpmPackages:
+    vim-minimal: ["1.0"]
+  rpm.RpmPackageProvides:
+    package=vi: [[vim-minimal, "1.0"]]
+commands:
+  - dnf remove -y vi

@@ -7,6 +7,7 @@
         "extra_uninstall_args": "--force"
     },
     "facts": {
+        "dnf.DnfVersion": "4.14.0",
         "rpm.RpmPackages": {
             "git": [""]
         },

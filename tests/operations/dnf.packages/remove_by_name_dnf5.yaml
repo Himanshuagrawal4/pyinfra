@@ -1,0 +1,9 @@
+args: [[vim-minimal]]
+kwargs:
+  present: false
+facts:
+  dnf.DnfVersion: "5.4.6.0"
+  rpm.RpmPackages:
+    vim-minimal: ["1.0"]
+commands:
+  - dnf remove -y vim-minimal

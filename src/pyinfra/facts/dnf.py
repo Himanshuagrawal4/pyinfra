@@ -10,6 +10,27 @@ from .util import make_cat_files_command_with_markers
 from .util.packaging import REPO_FILENAME_MARKER, parse_yum_repositories
 
 
+class DnfVersion(FactBase[str]):
+    """Return the version of the active ``dnf`` command."""
+
+    @override
+    def requires_command(self) -> str:
+        return "dnf"
+
+    @override
+    def command(self) -> str:
+        return "dnf --version"
+
+    @override
+    def process(self, output: list[str]) -> str:
+        # DNF4 prints the number alone; DNF5 prefixes it with "dnf5 version".
+        for line in output:
+            match = re.search(r"\b\d+(?:\.\d+)+", line)
+            if match:
+                return match.group()
+        return ""
+
+
 class DnfRepositories(FactBase):
     """
     Returns a list of installed dnf repositories:

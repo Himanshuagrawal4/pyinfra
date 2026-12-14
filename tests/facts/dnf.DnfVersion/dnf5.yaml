@@ -1,0 +1,6 @@
+command: dnf --version
+requires_command: dnf
+output: |
+  dnf5 version 5.4.6.0
+  libdnf5 version 5.4.6.0
+fact: "5.4.6.0"

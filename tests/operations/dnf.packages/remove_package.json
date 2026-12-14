@@ -8,6 +8,7 @@
         "present": false
     },
     "facts": {
+        "dnf.DnfVersion": "4.14.0",
         "rpm.RpmPackages": {
             "git": ["2.26.2-1.fc32"],
             "vim-enhanced": ["8.2.1081-1.fc32"],
