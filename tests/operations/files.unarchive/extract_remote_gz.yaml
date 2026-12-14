@@ -1,0 +1,12 @@
+kwargs:
+  src: /tmp/my file.gz
+  dest: /opt/app
+  remote_src: true
+facts:
+  files.Directory:
+    path=/opt/app: true
+  files.File:
+    path=/tmp/my file.gz: true
+commands:
+  - >-
+    test ! -d '/opt/app/my file' && out=$(mktemp /opt/app/.pyinfra.XXXXXX ) && (trap 'rm -f -- "$out"' EXIT && gzip -dc -- '/tmp/my file.gz' > "$out" && mv -f -- "$out" '/opt/app/my file' )

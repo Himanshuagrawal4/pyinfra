@@ -1,0 +1,11 @@
+kwargs:
+  src: releases/data.csv.gz
+  dest: /opt/app
+facts:
+  files.Directory:
+    path=/opt/app: true
+commands:
+  - [upload, releases/data.csv.gz, _tempfile_]
+  - >-
+    test ! -d /opt/app/data.csv && out=$(mktemp /opt/app/.pyinfra.XXXXXX ) && (trap 'rm -f -- "$out"' EXIT && gzip -dc -- _tempfile_ > "$out" && mv -f -- "$out" /opt/app/data.csv )
+  - rm -f _tempfile_

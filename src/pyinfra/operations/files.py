@@ -2347,7 +2347,7 @@ _TAR_FORMATS = {
     ".tar.zst": ["-x", "--zstd"],
 }
 _ZIP_FORMATS = (".zip",)
-_ARCHIVE_EXTENSIONS = tuple(_TAR_FORMATS.keys()) + _ZIP_FORMATS
+_ARCHIVE_EXTENSIONS = tuple(_TAR_FORMATS.keys()) + _ZIP_FORMATS + (".gz",)
 
 
 def _get_archive_format(src: str) -> tuple[str, list[str]] | None:
@@ -2358,6 +2358,8 @@ def _get_archive_format(src: str) -> tuple[str, list[str]] | None:
     for ext in _ZIP_FORMATS:
         if lower.endswith(ext):
             return "unzip", ["-o"]
+    if lower.endswith(".gz"):
+        return "gzip", ["-dc"]
     return None
 
 
@@ -2384,7 +2386,10 @@ def unarchive(
 
     Supported formats:
         ``.tar``, ``.tar.gz``/``.tgz``, ``.tar.bz2``/``.tbz2``,
-        ``.tar.xz``/``.txz``, ``.tar.zst``, ``.zip``
+        ``.tar.xz``/``.txz``, ``.tar.zst``, ``.zip``, ``.gz``
+
+        A standalone ``.gz`` file is decompressed into ``dest`` using its
+        original filename without the ``.gz`` suffix. The source is kept.
 
     **Examples:**
 
@@ -2425,6 +2430,11 @@ def unarchive(
         )
 
     tool, flags = archive_format
+    if tool == "gzip":
+        filename = (posixpath.basename(src) if remote_src else os.path.basename(src))[:-3]
+        if filename in ("", ".", ".."):
+            raise OperationValueError(f"Invalid gzip filename: {src}")
+        output_path = posixpath.join(dest, filename)
 
     if not remote_src:
         # Upload the local archive to a temp location on the remote
@@ -2455,6 +2465,23 @@ def unarchive(
             QuoteString(archive_path),
             "-C",
             QuoteString(dest),
+        )
+    elif tool == "gzip":
+        # Replace the destination only after gzip has verified the entire stream.
+        yield StringCommand(
+            "test ! -d",
+            QuoteString(output_path),
+            "&& out=$(mktemp",
+            QuoteString(posixpath.join(dest, ".pyinfra.XXXXXX")),
+            ") && (trap 'rm -f -- \"$out\"' EXIT &&",
+            tool,
+            *flags,
+            *extras,
+            "--",
+            QuoteString(archive_path),
+            '> "$out" && mv -f -- "$out"',
+            QuoteString(output_path),
+            ")",
         )
     else:
         # unzip <flags> <extras> <archive> -d <dest>
